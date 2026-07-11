@@ -291,6 +291,8 @@
     <string name="state_label">State</string>
     <string name="country_label">Country</string>
     <string name="zipcode_label">Zip Code</string>
+    <string name="field_required_error">This field is required</string>
+    <string name="zipcode_5_digits_error">Zip Code must be exactly 5 digits</string>
     <string name="purchase_orders_title">Purchase Orders</string>
     <string name="your_recent_orders_label">Your Recent Orders</string>
     <string name="reload_orders">Reload Orders</string>

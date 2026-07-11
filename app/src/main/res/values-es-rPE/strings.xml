@@ -297,6 +297,8 @@
     <string name="state_label">Estado</string>
     <string name="country_label">País</string>
     <string name="zipcode_label">Código postal</string>
+    <string name="field_required_error">Este campo es obligatorio</string>
+    <string name="zipcode_5_digits_error">El código postal debe tener exactamente 5 dígitos</string>
     <string name="purchase_orders_title">Órdenes de Compra</string>
     <string name="your_recent_orders_label">Tus órdenes recientes</string>
     <string name="reload_orders">Recargar órdenes</string>
