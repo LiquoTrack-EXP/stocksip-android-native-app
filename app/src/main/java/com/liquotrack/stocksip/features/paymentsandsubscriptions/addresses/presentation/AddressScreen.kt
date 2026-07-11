@@ -31,7 +31,6 @@ import com.liquotrack.stocksip.features.paymentsandsubscriptions.addresses.data.
 import com.liquotrack.stocksip.features.paymentsandsubscriptions.addresses.data.remote.models.AddressRequestDto
 import com.liquotrack.stocksip.features.procurementordering.purchaseorders.presentation.cart.CartViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddressListScreen(
     addressViewModel: AddressViewModel = hiltViewModel(),
@@ -77,28 +76,7 @@ fun AddressListScreen(
             .background(Color(0xFFF4ECEC))
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.select_address_title),
-                        color = Color(0xFF4A2B2B),
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 22.sp
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = Color(0xFF4A2B2B)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
-            )
+            AddressTopBar(onBackClick = onBackClick)
 
             Column(
                 modifier = Modifier
@@ -240,6 +218,35 @@ fun AddressListScreen(
             isLoading = isBusy
         )
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddressTopBar(
+    onBackClick: () -> Unit
+) {
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.select_address_title),
+                color = Color(0xFF4A2B2B),
+                fontWeight = FontWeight.Medium,
+                fontSize = 22.sp
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                    tint = Color(0xFF4A2B2B)
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent
+        )
+    )
 }
 
 @Composable
