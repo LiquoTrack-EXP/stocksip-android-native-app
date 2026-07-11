@@ -8,8 +8,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,6 +20,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -27,8 +30,8 @@ import com.liquotrack.stocksip.features.ordermanagement.purchaseorders.presentat
 import com.liquotrack.stocksip.features.paymentsandsubscriptions.addresses.data.remote.models.AddressDto
 import com.liquotrack.stocksip.features.paymentsandsubscriptions.addresses.data.remote.models.AddressRequestDto
 import com.liquotrack.stocksip.features.procurementordering.purchaseorders.presentation.cart.CartViewModel
-import com.liquotrack.stocksip.shared.ui.components.TopBarWithBack
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddressListScreen(
     addressViewModel: AddressViewModel = hiltViewModel(),
@@ -74,9 +77,27 @@ fun AddressListScreen(
             .background(Color(0xFFF4ECEC))
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TopBarWithBack(
-                title = stringResource(R.string.select_address_title),
-                onBackClick = onBackClick
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.select_address_title),
+                        color = Color(0xFF4A2B2B),
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 22.sp
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            tint = Color(0xFF4A2B2B)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
             )
 
             Column(
@@ -295,6 +316,7 @@ fun AddressCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddAddressDialog(
     onDismiss: () -> Unit,
@@ -305,7 +327,42 @@ fun AddAddressDialog(
     var city by remember { mutableStateOf("") }
     var state by remember { mutableStateOf("") }
     var country by remember { mutableStateOf("") }
+    var countryExpanded by remember { mutableStateOf(false) }
     var zipCode by remember { mutableStateOf("") }
+    var saveAttempted by remember { mutableStateOf(false) }
+    val countryOptions = remember {
+        listOf(
+            "Perú",
+            "Argentina",
+            "Bolivia",
+            "Brasil",
+            "Canadá",
+            "Chile",
+            "Colombia",
+            "Costa Rica",
+            "Ecuador",
+            "España",
+            "Estados Unidos",
+            "México",
+            "Panamá",
+            "Paraguay",
+            "Uruguay",
+            "Venezuela"
+        )
+    }
+    val streetTrimmed = street.trim()
+    val cityTrimmed = city.trim()
+    val stateTrimmed = state.trim()
+    val countryTrimmed = country.trim()
+    val zipCodeTrimmed = zipCode.trim()
+    val isZipCodeValid = zipCodeTrimmed.matches(Regex("\\d{5}"))
+    val isFormValid = streetTrimmed.isNotBlank() &&
+            cityTrimmed.isNotBlank() &&
+            stateTrimmed.isNotBlank() &&
+            countryTrimmed.isNotBlank() &&
+            isZipCodeValid
+    val requiredError = stringResource(R.string.field_required_error)
+    val zipCodeError = stringResource(R.string.zipcode_5_digits_error)
 
     Dialog(onDismissRequest = { if (!isLoading) onDismiss() }) {
         Card(
@@ -335,6 +392,12 @@ fun AddAddressDialog(
                     label = { Text(stringResource(R.string.street_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoading,
+                    isError = saveAttempted && streetTrimmed.isBlank(),
+                    supportingText = {
+                        if (saveAttempted && streetTrimmed.isBlank()) {
+                            Text(requiredError)
+                        }
+                    },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF8B4C5C),
                         focusedLabelColor = Color(0xFF8B4C5C),
@@ -349,6 +412,12 @@ fun AddAddressDialog(
                     label = { Text(stringResource(R.string.city_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoading,
+                    isError = saveAttempted && cityTrimmed.isBlank(),
+                    supportingText = {
+                        if (saveAttempted && cityTrimmed.isBlank()) {
+                            Text(requiredError)
+                        }
+                    },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF8B4C5C),
                         focusedLabelColor = Color(0xFF8B4C5C),
@@ -363,6 +432,12 @@ fun AddAddressDialog(
                     label = { Text(stringResource(R.string.state_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoading,
+                    isError = saveAttempted && stateTrimmed.isBlank(),
+                    supportingText = {
+                        if (saveAttempted && stateTrimmed.isBlank()) {
+                            Text(requiredError)
+                        }
+                    },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF8B4C5C),
                         focusedLabelColor = Color(0xFF8B4C5C),
@@ -371,26 +446,72 @@ fun AddAddressDialog(
                     shape = RoundedCornerShape(12.dp)
                 )
 
-                OutlinedTextField(
-                    value = country,
-                    onValueChange = { country = it },
-                    label = { Text(stringResource(R.string.country_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isLoading,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF8B4C5C),
-                        focusedLabelColor = Color(0xFF8B4C5C),
-                        cursorColor = Color(0xFF8B4C5C)
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                ExposedDropdownMenuBox(
+                    expanded = countryExpanded,
+                    onExpandedChange = {
+                        if (!isLoading) countryExpanded = !countryExpanded
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedTextField(
+                        value = country,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text(stringResource(R.string.country_label)) },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryExpanded)
+                        },
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth(),
+                        enabled = !isLoading,
+                        isError = saveAttempted && countryTrimmed.isBlank(),
+                        supportingText = {
+                            if (saveAttempted && countryTrimmed.isBlank()) {
+                                Text(requiredError)
+                            }
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFF8B4C5C),
+                            focusedLabelColor = Color(0xFF8B4C5C),
+                            cursorColor = Color(0xFF8B4C5C)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = countryExpanded,
+                        onDismissRequest = { countryExpanded = false }
+                    ) {
+                        countryOptions.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option) },
+                                onClick = {
+                                    country = option
+                                    countryExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
 
                 OutlinedTextField(
                     value = zipCode,
-                    onValueChange = { zipCode = it },
+                    onValueChange = { input ->
+                        zipCode = input.filter { it.isDigit() }.take(5)
+                    },
                     label = { Text(stringResource(R.string.zipcode_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoading,
+                    isError = saveAttempted && !isZipCodeValid,
+                    supportingText = {
+                        if (saveAttempted && !isZipCodeValid) {
+                            Text(
+                                if (zipCodeTrimmed.isBlank()) requiredError else zipCodeError
+                            )
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF8B4C5C),
                         focusedLabelColor = Color(0xFF8B4C5C),
@@ -425,14 +546,15 @@ fun AddAddressDialog(
 
                     Button(
                         onClick = {
-                            if (street.isNotBlank() && city.isNotBlank()) {
+                            saveAttempted = true
+                            if (isFormValid) {
                                 onSave(
                                     AddressRequestDto(
-                                        street = street,
-                                        city = city,
-                                        state = state,
-                                        country = country,
-                                        zipCode = zipCode
+                                        street = streetTrimmed,
+                                        city = cityTrimmed,
+                                        state = stateTrimmed,
+                                        country = countryTrimmed,
+                                        zipCode = zipCodeTrimmed
                                     )
                                 )
                             }
@@ -445,7 +567,7 @@ fun AddAddressDialog(
                             containerColor = Color(0xFF2D1B2E)
                         ),
                         shape = RoundedCornerShape(28.dp),
-                        enabled = !isLoading && street.isNotBlank() && city.isNotBlank()
+                        enabled = !isLoading
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(
