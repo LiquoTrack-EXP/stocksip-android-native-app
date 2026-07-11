@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
@@ -20,12 +21,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.liquotrack.stocksip.R
-import com.liquotrack.stocksip.shared.ui.components.TopBarWithBack
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,9 +51,27 @@ fun CartScreen(
             .fillMaxSize()
             .background(Color(0xFFF4ECEC))
     ) {
-        TopBarWithBack(
-            title = stringResource(R.string.new_order_title),
-            onBackClick = onBackClick
+        TopAppBar(
+            title = {
+                Text(
+                    text = stringResource(R.string.new_order_title),
+                    color = Color(0xFF4A2B2B),
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 22.sp
+                )
+            },
+            navigationIcon = {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = stringResource(R.string.back),
+                        tint = Color(0xFF4A2B2B)
+                    )
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent
+            )
         )
 
         Column(
@@ -129,50 +148,59 @@ fun CartItemCard(
     onDecrease: () -> Unit,
     onRemove: () -> Unit
 ) {
+    val currencySymbol = stringResource(R.string.currency_symbol)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(12.dp)
         ) {
-            Card(
-                modifier = Modifier.size(96.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F4F4))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
             ) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    val imageUrl = item.imageUrl ?: ""
-                    if (imageUrl.isNotEmpty()) {
-                        AsyncImage(
-                            model = imageUrl,
-                            contentDescription = item.productName,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(8.dp),
-                            contentScale = ContentScale.Fit
-                        )
-                    } else {
-                        Text(stringResource(R.string.no_image), fontSize = 12.sp, color = Color.Gray)
+                Card(
+                    modifier = Modifier.size(84.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F4F4))
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        val imageUrl = item.imageUrl ?: ""
+                        if (imageUrl.isNotEmpty()) {
+                            AsyncImage(
+                                model = imageUrl,
+                                contentDescription = item.productName,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(8.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        } else {
+                            Text(stringResource(R.string.no_image), fontSize = 12.sp, color = Color.Gray)
+                        }
                     }
                 }
-            }
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 4.dp, end = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Text(
                         item.productName,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2D1B2E)
+                        color = Color(0xFF2D1B2E),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         stringResource(R.string.price_label, "%.2f".format(item.unitPrice)),
@@ -181,22 +209,42 @@ fun CartItemCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                IconButton(
+                    onClick = onRemove,
+                    modifier = Modifier
+                        .size(42.dp)
+                        .background(Color(0xFFFFEBEE), CircleShape)
+                ) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.remove),
+                        tint = Color(0xFFD32F2F),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = Color(0xFFF0E6E8))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = Color(0xFFF8EFEF),
+                    shape = RoundedCornerShape(24.dp)
                 ) {
                     Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(
                             onClick = onDecrease,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(Color(0xFFF0E6E8), CircleShape)
+                            modifier = Modifier.size(34.dp)
                         ) {
                             Icon(
                                 Icons.Default.Remove,
@@ -210,13 +258,14 @@ fun CartItemCard(
                             item.quantity.toString(),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF2D1B2E)
+                            color = Color(0xFF2D1B2E),
+                            modifier = Modifier.widthIn(min = 18.dp)
                         )
 
                         IconButton(
                             onClick = onIncrease,
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(34.dp)
                                 .background(Color(0xFF8B4C5C), CircleShape)
                         ) {
                             Icon(
@@ -227,28 +276,25 @@ fun CartItemCard(
                             )
                         }
                     }
+                }
 
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
-                        stringResource(R.string.subtotal_label, "%.2f".format(item.unitPrice * item.quantity)),
-                        fontSize = 14.sp,
+                        stringResource(R.string.subtotal),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF8B4C5C)
+                    )
+                    Text(
+                        "$currencySymbol${"%.2f".format(item.unitPrice * item.quantity)}",
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF8B4C5C)
                     )
                 }
-            }
-
-            IconButton(
-                onClick = onRemove,
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(Color(0xFFFFEBEE), CircleShape)
-            ) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = stringResource(R.string.remove),
-                    tint = Color(0xFFD32F2F),
-                    modifier = Modifier.size(20.dp)
-                )
             }
         }
     }
